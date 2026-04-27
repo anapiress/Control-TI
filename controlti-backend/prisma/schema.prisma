@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  role      Role       @default(user)
+  createdAt DateTime   @default(now())
+
+  movements Movement[] @relation("UserMovements")
+}
+
+model Equipment {
+  id           Int             @id @default(autoincrement())
+  name         String
+  category     String
+  brand        String
+  model        String
+  serialNumber String?         @unique
+  assetTag     String?         @unique
+  quantity     Int             @default(0)
+  location     String
+  status       EquipmentStatus @default(disponivel)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  movements    Movement[]
+}
+
+model Movement {
+  id          Int          @id @default(autoincrement())
+  equipmentId Int
+  createdBy   Int
+  type        MovementType
+  quantity    Int
+  notes       String?
+  createdAt   DateTime     @default(now())
+
+  equipment   Equipment    @relation(fields: [equipmentId], references: [id])
+  user        User         @relation("UserMovements", fields: [createdBy], references: [id])
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum EquipmentStatus {
+  disponivel
+  em_uso
+  manutencao
+  descartado
+}
+
+enum MovementType {
+  entrada
+  saida
+  devolucao
+  manutencao
+  baixa
+}
